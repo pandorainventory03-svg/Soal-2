@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Kuis Hukum Kalor</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #f0ebe3;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .card {
+      max-width: 480px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 40px;
+      padding: 24px 20px 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e8e0d8;
+      transition: all 0.2s;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #2c3e50;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header h1 i {
+      color: #e67e22;
+      font-size: 1.8rem;
+    }
+    .header .badge-total {
+      background: #f1c40f;
+      color: #2c3e50;
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 4px 14px;
+      border-radius: 40px;
+      margin-left: auto;
+      border: 1px solid #d4ac0e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header .badge-total i {
+      font-size: 0.8rem;
+      color: #2c3e50;
+    }
+
+    .subhead {
+      color: #5d6d7e;
+      font-weight: 500;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      padding-left: 4px;
+      border-left: 5px solid #e67e22;
+      padding-left: 14px;
+      background: #fdf6ee;
+      border-radius: 0 20px 20px 0;
+      line-height: 1.5;
+      padding: 8px 16px;
+    }
+    .subhead i {
+      color: #d35400;
+      margin-right: 8px;
+    }
+
+    .progress-area {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8f4f0;
+      padding: 8px 14px 8px 18px;
+      border-radius: 60px;
+      margin-bottom: 18px;
+      border: 1px solid #e0d6cc;
+    }
+    .progress-area .counter {
+      font-weight: 600;
+      color: #2c3e50;
+      font-size: 0.9rem;
+    }
+    .progress-area .counter i {
+      color: #e67e22;
+      margin-right: 6px;
+    }
+    .progress-dot {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 20px;
+      background: #d5c0a8;
+      transition: 0.2s;
+      border: 1px solid #b8956a;
+    }
+    .dot.done {
+      background: #2ecc71;
+      border-color: #27ae60;
+    }
+    .dot.active {
+      background: #f39c12;
+      border-color: #d68910;
+      transform: scale(1.25);
+      box-shadow: 0 0 0 2px #f7dc6f;
+    }
+    .dot.wrong-dot {
+      background: #e74c3c;
+      border-color: #c0392b;
+    }
+
+    .soal-wrapper {
+      background: #fcf9f6;
+      border-radius: 28px;
+      padding: 20px 18px 22px;
+      border: 1px solid #e6ddd4;
+      margin-bottom: 18px;
+      min-height: 200px;
+      transition: 0.2s;
+    }
+
+    .soal-item {
+      display: block;
+    }
+    .soal-item.correct {
+      border-left: 8px solid #2ecc71;
+      background: #eafaf1;
+      border-radius: 16px;
+      padding-left: 12px;
+    }
+    .soal-item.wrong {
+      border-left: 8px solid #e74c3c;
+      background: #fdedec;
+      border-radius: 16px;
+      padding-left: 12px;
+    }
+
+    .pertanyaan {
+      font-weight: 600;
+      color: #1c2833;
+      font-size: 1.05rem;
+      line-height: 1.4;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .pertanyaan .badge {
+      background: #f39c12;
+      color: #fff;
+      font-weight: 700;
+      padding: 0 14px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      line-height: 1.9;
+      white-space: nowrap;
+    }
+
+    .opsi-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .opsi {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      padding: 8px 14px 8px 12px;
+      border-radius: 60px;
+      border: 1px solid #d5ccc2;
+      transition: 0.1s ease;
+      cursor: pointer;
+      color: #2c3e50;
+    }
+    .opsi:hover {
+      background: #fdf6ee;
+    }
+    .opsi:active {
+      background: #fdebd0;
+      transform: scale(0.97);
+    }
+    .opsi input[type="radio"] {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #b8956a;
+      border-radius: 50%;
+      background: white;
+      transition: 0.1s;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .opsi input[type="radio"]:checked {
+      border: 7px solid #f39c12;
+      background: #f39c12;
+      box-shadow: 0 0 0 2px #f7dc6f;
+    }
+    .opsi label {
+      flex: 1;
+      font-size: 0.98rem;
+      font-weight: 400;
+      letter-spacing: 0.2px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .opsi.selected-correct {
+      background: #d5f5e3;
+      border-color: #2ecc71;
+    }
+    .opsi.selected-wrong {
+      background: #fadbd8;
+      border-color: #e74c3c;
+    }
+    .opsi.show-correct {
+      background: #d5f5e3;
+      border-color: #2ecc71;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      padding: 8px 16px;
+      border-radius: 40px;
+      background: #f4f0eb;
+      display: inline-block;
+      color: #2c3e50;
+      border: 1px solid #e0d6cc;
+    }
+    .feedback .true {
+      color: #27ae60;
+      font-weight: 600;
+    }
+    .feedback .false {
+      color: #e74c3c;
+      font-weight: 600;
+    }
+
+    .nav-area {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 18px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      flex: 1 1 auto;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.08s linear;
+      border: 1px solid transparent;
+    }
+    .btn:active {
+      transform: scale(0.95);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: #3498db;
+      color: #fff;
+      border-color: #2980b9;
+      box-shadow: 0 4px 0 #1f618d;
+    }
+    .btn-primary:active {
+      box-shadow: 0 1px 0 #1f618d;
+      transform: translateY(3px);
+    }
+
+    .btn-success {
+      background: #2ecc71;
+      color: #fff;
+      border-color: #27ae60;
+      box-shadow: 0 4px 0 #1e8449;
+    }
+    .btn-success:active {
+      box-shadow: 0 1px 0 #1e8449;
+      transform: translateY(3px);
+    }
+
+    .btn-secondary {
+      background: #95a5a6;
+      color: #fff;
+      border-color: #7f8c8d;
+      box-shadow: 0 4px 0 #5d6d7e;
+    }
+    .btn-secondary:active {
+      box-shadow: 0 1px 0 #5d6d7e;
+      transform: translateY(3px);
+    }
+
+    .skor-box {
+      background: #fdf6ee;
+      border-radius: 60px;
+      padding: 6px 18px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #2c3e50;
+      border: 1px solid #e6b87e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 1 auto;
+    }
+    .skor-box i {
+      color: #f39c12;
+    }
+    .skor-box span {
+      font-size: 1.4rem;
+      color: #e67e22;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      text-align: center;
+      color: #7f6b4f;
+      font-size: 0.7rem;
+      letter-spacing: 0.3px;
+      border-top: 1px solid #e6ddd4;
+      padding-top: 16px;
+    }
+    .footer-note i {
+      margin: 0 4px;
+      color: #b8863a;
+    }
+
+    @media (max-width: 400px) {
+      .card { padding: 16px; }
+      .pertanyaan { font-size: 0.95rem; }
+      .opsi label { font-size: 0.9rem; }
+      .btn { padding: 8px 12px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>
+      <i class="fas fa-fire"></i> Hukum Kalor
+    </h1>
+    <span class="badge-total"><i class="fas fa-list"></i> 10 Soal</span>
+  </div>
+  <div class="subhead">
+    <i class="fas fa-thermometer-half"></i> Fisika — Kalor & Perpindahan Energi Termal
+  </div>
+
+  <div class="progress-area">
+    <div class="counter"><i class="fas fa-question-circle"></i> <span id="soalKe">1</span>/10</div>
+    <div class="progress-dot" id="dotContainer"></div>
+  </div>
+
+  <div id="soalWrapper" class="soal-wrapper">
+    <div id="soalItem" class="soal-item neutral"></div>
+  </div>
+
+  <div class="nav-area">
+    <button class="btn btn-secondary" id="resetBtn"><i class="fas fa-undo-alt"></i> Ulangi</button>
+    <button class="btn btn-primary" id="prevBtn" disabled><i class="fas fa-chevron-left"></i> Sebelum</button>
+    <button class="btn btn-success" id="nextBtn"><i class="fas fa-chevron-right"></i> Next</button>
+    <div class="skor-box">
+      <i class="fas fa-star"></i> <span id="skorAngka">0</span>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <i class="fas fa-lightbulb"></i> Pilih jawaban, lalu <i class="fas fa-arrow-right"></i> Next — jawaban benar +1 poin
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ===== SOAL FISIKA HUKUM KALOR =====
+    const soalData = [
+      {
+        pertanyaan: "Kalor didefinisikan sebagai …",
+        opsi: ["Energi yang dimiliki benda karena suhunya", "Energi yang berpindah akibat perbedaan suhu", "Energi potensial molekul", "Usaha yang dilakukan oleh sistem"],
+        jawaban: 1
+      },
+      {
+        pertanyaan: "Satuan kalor dalam SI adalah …",
+        opsi: ["Kalori", "Joule", "Kilokalori", "Watt"],
+        jawaban: 1
+      },
+      {
+        pertanyaan: "Kapasitas kalor suatu benda adalah …",
+        opsi: ["Kalor yang diperlukan untuk menaikkan suhu 1°C", "Kalor yang dilepaskan saat suhu turun", "Energi total yang tersimpan", "Daya hantar panas benda"],
+        jawaban: 0
+      },
+      {
+        pertanyaan: "Rumus kalor yang benar untuk perubahan suhu adalah …",
+        opsi: ["Q = m . c . ΔT", "Q = m . L", "Q = m . c", "Q = c . ΔT"],
+        jawaban: 0
+      },
+      {
+        pertanyaan: "Kalor laten adalah kalor yang diperlukan untuk …",
+        opsi: ["Menaikkan suhu benda", "Mengubah wujud zat tanpa perubahan suhu", "Menaikkan tekanan", "Mengurangi massa benda"],
+        jawaban: 1
+      },
+      {
+        pertanyaan: "Peristiwa perpindahan kalor tanpa zat perantara disebut …",
+        opsi: ["Konveksi", "Konduksi", "Radiasi", "Adveksi"],
+        jawaban: 2
+      },
+      {
+        pertanyaan: "Air mendidih pada suhu 100°C. Kalor yang diserap air saat berubah menjadi uap disebut …",
+        opsi: ["Kalor jenis", "Kalor lebur", "Kalor uap", "Kalor laten"],
+        jawaban: 2
+      },
+      {
+        pertanyaan: "Jika 2 kg es (kalor lebur 334 kJ/kg) dileburkan, kalor yang dibutuhkan adalah …",
+        opsi: ["334 kJ", "668 kJ", "167 kJ", "1002 kJ"],
+        jawaban: 1
+      },
+      {
+        pertanyaan: "Perpindahan kalor secara konveksi terjadi pada …",
+        opsi: ["Logam yang dipanaskan", "Air yang dipanaskan", "Ruang hampa", "Permukaan benda"],
+        jawaban: 1
+      },
+      {
+        pertanyaan: "Hukum Kekekalan Energi pada kalor menyatakan bahwa …",
+        opsi: ["Kalor dapat diciptakan", "Kalor dapat dimusnahkan", "Kalor yang dilepas = kalor yang diserap", "Kalor selalu bertambah"],
+        jawaban: 2
+      }
+    ];
+
+    let jawabanUser = new Array(soalData.length).fill(null);
+    let statusSoal = new Array(soalData.length).fill('neutral');
+    let skor = 0;
+    let currentIndex = 0;
+    let isFinished = false;
+
+    const soalItem = document.getElementById('soalItem');
+    const skorSpan = document.getElementById('skorAngka');
+    const dotContainer = document.getElementById('dotContainer');
+    const soalKeSpan = document.getElementById('soalKe');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function triggerConfetti() {
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6, x: 0.5 }, startVelocity: 25, colors: ['#f39c12','#e67e22','#d35400','#f1c40f','#2ecc71','#3498db','#e74c3c'] });
+      confetti({ particleCount: 60, spread: 100, origin: { y: 0.5, x: 0.2 }, startVelocity: 20, colors: ['#f1c40f','#e67e22','#2ecc71'] });
+      confetti({ particleCount: 60, spread: 100, origin: { y: 0.5, x: 0.8 }, startVelocity: 20, colors: ['#3498db','#e74c3c','#f39c12'] });
+      setTimeout(() => { confetti({ particleCount: 80, spread: 80, origin: { y: 0.4, x: 0.3 }, startVelocity: 30, colors: ['#f1c40f','#d35400','#2ecc71','#8e44ad'] }); }, 150);
+      setTimeout(() => { confetti({ particleCount: 80, spread: 80, origin: { y: 0.4, x: 0.7 }, startVelocity: 30, colors: ['#e67e22','#3498db','#e74c3c','#f39c12'] }); }, 250);
+    }
+
+    function renderDot() {
+      let html = '';
+      for (let i = 0; i < soalData.length; i++) {
+        let cls = 'dot';
+        if (statusSoal[i] === 'correct') cls += ' done';
+        else if (statusSoal[i] === 'wrong') cls += ' wrong-dot';
+        if (i === currentIndex) cls += ' active';
+        html += `<span class="${cls}"></span>`;
+      }
+      dotContainer.innerHTML = html;
+    }
+
+    function renderSoal() {
+      const soal = soalData[currentIndex];
+      const pilih = jawabanUser[currentIndex];
+      const status = statusSoal[currentIndex];
+      let kelasItem = 'soal-item neutral';
+      if (status === 'correct') kelasItem = 'soal-item correct';
+      else if (status === 'wrong') kelasItem = 'soal-item wrong';
+
+      let html = `<div class="${kelasItem}">`;
+      html += `<div class="pertanyaan"><span class="badge">${currentIndex+1}</span> ${soal.pertanyaan}</div>`;
+      html += `<div class="opsi-grid">`;
+
+      for (let j = 0; j < soal.opsi.length; j++) {
+        const opsiText = soal.opsi[j];
+        const isChecked = (pilih === j);
+        let kelasOpsi = 'opsi';
+        if (status !== 'neutral') {
+          if (j === soal.jawaban) kelasOpsi += ' show-correct';
+          if (isChecked && status === 'correct') kelasOpsi += ' selected-correct';
+          else if (isChecked && status === 'wrong') kelasOpsi += ' selected-wrong';
+        }
+        const disabledAttr = (status !== 'neutral') ? 'disabled' : '';
+
+        html += `<div class="${kelasOpsi}" onclick="pilihOpsi(${currentIndex}, ${j})">`;
+        html += `<input type="radio" name="soal${currentIndex}" value="${j}" id="s${currentIndex}o${j}" ${isChecked ? 'checked' : ''} ${disabledAttr}>`;
+        html += `<label for="s${currentIndex}o${j}">${opsiText}</label>`;
+        html += `</div>`;
+      }
+      html += `</div>`;
+
+      if (status !== 'neutral') {
+        const benar = (pilih === soal.jawaban);
+        let teks = '';
+        if (pilih !== null) {
+          teks = benar ? '<i class="fas fa-check-circle true"></i> Benar! +1 poin' : '<i class="fas fa-times-circle false"></i> Salah. Jawaban: ' + soal.opsi[soal.jawaban];
+        } else {
+          teks = '<i class="fas fa-clock"></i> Tidak dijawab. Jawaban: ' + soal.opsi[soal.jawaban];
+        }
+        html += `<div class="feedback">${teks}</div>`;
+      }
+
+      html += `</div>`;
+      soalItem.innerHTML = html;
+      soalKeSpan.textContent = currentIndex + 1;
+
+      prevBtn.disabled = (currentIndex === 0);
+      if (currentIndex === soalData.length - 1) {
+        nextBtn.innerHTML = '<i class="fas fa-flag-checkered"></i> Selesai';
+      } else {
+        nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i> Next';
+      }
+
+      skorSpan.textContent = skor;
+      renderDot();
+    }
+
+    window.pilihOpsi = function(index, opsiIndex) {
+      if (statusSoal[index] !== 'neutral') return;
+      jawabanUser[index] = opsiIndex;
+      renderSoal();
+    };
+
+    function nilaiSaatIni() {
+      const idx = currentIndex;
+      const jawaban = jawabanUser[idx];
+      if (jawaban === null) {
+        statusSoal[idx] = 'neutral';
+        return false;
+      }
+      const benar = (jawaban === soalData[idx].jawaban);
+      if (benar) {
+        statusSoal[idx] = 'correct';
+        skor++;
+      } else {
+        statusSoal[idx] = 'wrong';
+      }
+      return benar;
+    }
+
+    function goNext() {
+      if (isFinished && currentIndex === soalData.length - 1) return;
+
+      if (statusSoal[currentIndex] === 'neutral') {
+        const telahDipilih = jawabanUser[currentIndex] !== null;
+        if (telahDipilih) {
+          nilaiSaatIni();
+        } else {
+          statusSoal[currentIndex] = 'neutral';
+        }
+        renderSoal();
+        skorSpan.textContent = skor;
+      }
+
+      if (currentIndex < soalData.length - 1) {
+        currentIndex++;
+        renderSoal();
+      } else {
+        if (statusSoal.every(s => s !== 'neutral')) {
+          isFinished = true;
+          triggerConfetti();
+          nextBtn.innerHTML = '<i class="fas fa-check-circle"></i> Selesai';
+          nextBtn.disabled = true;
+        }
+      }
+    }
+
+    function goPrev() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderSoal();
+      }
+    }
+
+    function resetKuis() {
+      jawabanUser = new Array(soalData.length).fill(null);
+      statusSoal = new Array(soalData.length).fill('neutral');
+      skor = 0;
+      currentIndex = 0;
+      isFinished = false;
+      nextBtn.disabled = false;
+      nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i> Next';
+      renderSoal();
+      skorSpan.textContent = skor;
+    }
+
+    nextBtn.addEventListener('click', goNext);
+    prevBtn.addEventListener('click', goPrev);
+    resetBtn.addEventListener('click', resetKuis);
+
+    resetKuis();
+
+    const styleDisable = document.createElement('style');
+    styleDisable.innerHTML = `
+      .opsi input[type="radio"]:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        border-color: #b8956a;
+      }
+      .opsi input[type="radio"]:disabled:checked {
+        border: 7px solid #b8956a;
+        background: #b8956a;
+      }
+      .opsi { cursor: default; }
+    `;
+    document.head.appendChild(styleDisable);
+
+  })();
+</script>
+</body>
+</html>
